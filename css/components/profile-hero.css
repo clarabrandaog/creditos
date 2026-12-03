@@ -1,0 +1,60 @@
+/* ProfileHero: a poster. The headshot fills a framed panel, the name is the title set across its foot.
+   Portrait on a phone, a wider crop on larger screens so the name stays near the fold. */
+.profile-hero { margin: var(--space-6) 0 var(--space-8); }
+.profile-hero__frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  max-height: 70dvh;
+  width: 100%;
+  border: var(--line) solid var(--ink);
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+@media (min-width: 600px) { .profile-hero__frame { aspect-ratio: 16 / 10; max-height: 56dvh; } }
+.profile-hero__photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+
+/* no photo: the initials in outline, set huge, with a pink outline offset behind (the misprint, drawn as a second stroke) */
+.profile-hero--no-photo .profile-hero__frame { display: grid; place-items: center; }
+.profile-hero__initials {
+  font-size: min(70vw, 42dvh, 360px);
+  font-weight: var(--w-black);
+  font-stretch: var(--wdth-condensed);
+  line-height: .8;
+  color: transparent;
+  -webkit-text-stroke: var(--line) var(--ink);
+  position: relative;
+  user-select: none;
+}
+.profile-hero__initials::after {
+  content: attr(data-t);
+  position: absolute;
+  left: 6px;
+  top: 5px;
+  -webkit-text-stroke: var(--line) var(--pink);
+  mix-blend-mode: var(--blend);
+}
+
+/* the kind tag sits on the photo, so it gets a paper chip to stay readable on any image */
+.profile-hero__kind {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--w-bold);
+  font-stretch: var(--wdth-narrow);
+}
+
+/* title panel: solid paper under the photo, inside the same frame. The panel holds the border and padding
+   so the heading has no padding of its own (shrinkToFit measures the heading's width). */
+.profile-hero__panel { padding: var(--space-3) var(--space-4) var(--space-4); border: var(--line) solid var(--ink); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.profile-hero__name { container-type: inline-size; margin: 0; font-weight: var(--w-black); text-transform: uppercase; }
+.profile-hero__line { line-height: .9; white-space: nowrap; }
+.profile-hero__line--wide { font-stretch: var(--wdth-wide); }
+.profile-hero__line--narrow { font-stretch: var(--wdth-condensed); }
+
+.profile-hero__aliases { margin: calc(var(--space-8) * -1 + var(--space-3)) 0 var(--space-8); font-size: var(--text-sm); font-stretch: var(--wdth-narrow); }

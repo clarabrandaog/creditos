@@ -1,0 +1,37 @@
+/* CreditsRoll: film end credits in a framed window. Centred, function small and light, names large and black,
+   every name the same size. The window scrolls normally; the roll (JS) just moves its scroll position. */
+.credits { --window: min(60dvh, 440px); }
+.credits .section-head { margin-top: var(--space-12); }
+.credits__viewport {
+  position: relative;
+  height: var(--window);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-block: var(--line) solid var(--ink);
+  text-align: center;
+}
+.credits__viewport::-webkit-scrollbar { display: none; }
+.credits__track { padding: var(--space-6) var(--space-4); }
+/* a window's height of empty space after every reel, so it rolls all the way out, and before every reel but the first,
+   so it comes up from below. Not with reduced motion: nothing rolls, so the space would only be scrolled through. */
+@media (prefers-reduced-motion: no-preference) {
+  .credits__track { padding-bottom: var(--window); }
+  .credits__track--below { padding-top: var(--window); }
+}
+
+.credits__card { margin-bottom: var(--space-12); }
+.credits__kicker { margin: 0 0 var(--space-2); font-size: var(--text-xs); font-weight: var(--w-bold); font-stretch: var(--wdth-narrow); }
+.credits__title { margin: 0; font-size: min(var(--display-stub), 12vw); font-weight: var(--w-black); font-stretch: var(--wdth-wide); line-height: .95; text-transform: uppercase; text-wrap: balance; }
+.credits__title a { text-decoration: none; }
+.credits__sub { margin: var(--space-2) 0 0; font-size: var(--text-sm); font-weight: var(--w-light); font-stretch: var(--wdth-narrow); font-variant-numeric: tabular-nums; }
+
+.credits__group { margin-bottom: var(--space-8); }
+.credits__label { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: var(--w-light); font-stretch: var(--wdth-narrow); text-transform: lowercase; }
+.credits__names { margin: 0; padding: 0; list-style: none; }
+.credits__names li + li { margin-top: var(--space-1); }
+.credits__names a { font-size: var(--display-name); font-weight: var(--w-black); font-stretch: var(--wdth-wide); line-height: 1.1; text-transform: uppercase; text-decoration: none; }
+@media (hover: hover) { .credits__names a:hover, .credits__title a:hover { text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: var(--line); } }
+.credits__end { margin: var(--space-12) 0 0; font-size: var(--text-sm); font-weight: var(--w-black); font-stretch: var(--wdth-wide); letter-spacing: .08em; text-transform: uppercase; }
+
+.credits__controls { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin-top: var(--space-2); }

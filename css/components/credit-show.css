@@ -5,4 +5,6 @@
 @media (hover: hover) { .credit-show__title a:hover { text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: var(--line); } }
 .credit-show__roles { margin: var(--space-2) 0 0; font-size: var(--text-sm); font-weight: var(--w-light); font-stretch: var(--wdth-narrow); text-transform: lowercase; }
 .credit-show .production { margin-top: var(--space-6); }
+/* the first show sits on the section head's rule, so it drops its own */
+.section-head + .credit-show { margin-top: 0; padding-top: 0; border-top: 0; }
 .credit-show .production__title { font-size: var(--display-name); }

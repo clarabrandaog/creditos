@@ -18,7 +18,7 @@
 .ticket__title-line--wide { font-stretch: var(--wdth-wide); }
 .ticket__title-line--narrow { font-stretch: var(--wdth-condensed); }
 
-.ticket__meta { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
+.ticket__meta { display: grid; font-variant-numeric: tabular-nums; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
 .ticket__meta dt { font-size: var(--text-xs); font-weight: var(--w-light); }
 .ticket__meta dd { margin: 0; font-size: var(--text-md); font-weight: var(--w-bold); font-stretch: var(--wdth-narrow); }
 

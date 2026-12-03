@@ -1,0 +1,21 @@
+/* FlapBoard: one tile per character, each a fixed-width box split across the middle like a real flap.
+   Words wrap as whole words. Tiles are sized from the board width so a 10-letter word fits a phone. */
+.flap-board { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--tile-gap-word); --tile: var(--flap-tile); --tile-gap-word: calc(var(--tile) * .45); perspective: 400px; }
+.flap-board__word { display: flex; gap: 3px; }
+.flap-board__tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: calc(var(--tile) * 1.3);
+  background: var(--flap);
+  color: var(--pink);
+  border-radius: var(--radius-sm);
+  font-size: calc(var(--tile) * .92);
+  font-weight: var(--w-black);
+  font-stretch: var(--wdth-condensed);
+  line-height: 1;
+  transform-origin: 50% 50%;
+}
+/* the split: a thin line of paper across the middle of every tile */
+.flap-board__tile::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - .5px); border-top: 1px solid var(--paper); }

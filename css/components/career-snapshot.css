@@ -1,0 +1,17 @@
+/* CareerSnapshot: the latest work as one sentence in display type, then the totals set wide underneath.
+   Same voice as the Tally it replaces on the profile, read as a line of prose instead of a number. */
+.snapshot { margin: 0 0 var(--space-12); padding-top: var(--space-3); border-top: var(--line) solid var(--ink); }
+.snapshot__label { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--w-black); font-stretch: var(--wdth-wide); letter-spacing: .08em; text-transform: uppercase; }
+.snapshot__date { font-weight: var(--w-light); font-stretch: var(--wdth-narrow); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.snapshot__line {
+  margin: 0;
+  font-size: min(var(--display-stub), 11vw);
+  font-weight: var(--w-black);
+  font-stretch: var(--wdth-condensed);
+  line-height: .9;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.snapshot__role { font-stretch: var(--wdth-condensed); }
+.snapshot__show { font-stretch: var(--wdth-wide); text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: var(--line); text-underline-offset: .12em; }
+.snapshot__totals { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin: var(--space-4) 0 0; font-size: var(--display-name); font-weight: var(--w-black); font-stretch: var(--wdth-wide); text-transform: uppercase; font-variant-numeric: tabular-nums; }

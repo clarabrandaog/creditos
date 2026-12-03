@@ -2,7 +2,7 @@
 .entry-list { margin: 0; padding: 0; list-style: none; }
 /* minmax(0, 1fr): a long word must not stretch the column past the card. Sizes below use cqw of the head. */
 .entry__head { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-3); width: 100%; padding: 0; text-align: left; text-decoration: none; background: none; border: 0; color: inherit; cursor: pointer; }
-.entry__kind { grid-column: 1 / -1; font-size: var(--text-xs); font-weight: var(--w-light); font-stretch: var(--wdth-narrow); }
+.entry__kind { grid-column: 1 / -1; font-variant-numeric: tabular-nums; font-size: var(--text-xs); font-weight: var(--w-light); font-stretch: var(--wdth-narrow); }
 .entry__label { overflow-wrap: break-word; font-weight: var(--w-black); font-stretch: var(--wdth-wide); line-height: .95; text-transform: uppercase; }
 .entry__sub { grid-column: 1 / -1; font-size: var(--text-sm); font-weight: var(--w-light); font-stretch: var(--wdth-narrow); text-align: right; text-transform: lowercase; }
 .entry .row-list { margin-top: var(--space-3); }
@@ -10,14 +10,23 @@
 .entry-list--stubs .entry { margin-bottom: var(--space-6); padding: var(--space-4); border: var(--line) solid var(--ink); border-radius: var(--radius-lg); }
 .entry-list--stubs .entry__label { font-size: min(var(--display-stub), 12cqw); }   /* 12cqw fits a 9-letter word (HADESTOWN) */
 /* hover / keyboard focus: the stub slips out of register. A pink offset outline, a small lift and the title ghost drifting further. */
-.entry-list--stubs .entry { transition: transform var(--dur-base) var(--ease-pop), box-shadow var(--dur-base) var(--ease-out); }
-.entry-list--stubs .entry__label::after { transition: translate var(--dur-base) var(--ease-pop); }
+.entry-list--stubs .entry { transition: transform var(--dur-fast) var(--ease-pop), box-shadow var(--dur-fast) var(--ease-out); }
+.entry-list--stubs .entry__label::after { transition: translate var(--dur-fast) var(--ease-pop); }
 .entry-list--stubs .entry:has(.entry__head:focus-visible) { transform: translateY(-3px) rotate(-.6deg); box-shadow: 6px 6px 0 calc(var(--line) * -1) var(--pink); }
 .entry-list--stubs .entry:has(.entry__head:focus-visible) .entry__label::after { translate: 4px 3px; }
 @media (hover: hover) {
   .entry-list--stubs .entry:hover { transform: translateY(-3px) rotate(-.6deg); box-shadow: 6px 6px 0 calc(var(--line) * -1) var(--pink); }
   .entry-list--stubs .entry:hover .entry__label::after { translate: 4px 3px; }
 }
+/* touch screens have no hover, so the same misprint plays as a press: the stub is pushed down onto the paper
+   (it sinks into its pink offset instead of lifting off it). Presses in fast, eases back on release. */
+@media (hover: none) {
+  .entry-list--stubs .entry__head { -webkit-tap-highlight-color: transparent; }
+  .entry-list--stubs .entry:has(.entry__head:active) { transform: translate(2px, 2px) rotate(-.6deg) scale(.985); box-shadow: 5px 5px 0 calc(var(--line) * -1) var(--pink); transition-duration: calc(var(--dur-fast) / 2); }
+  .entry-list--stubs .entry:has(.entry__head:active) .entry__label::after { translate: 4px 3px; transition-duration: calc(var(--dur-fast) / 2); }
+}
+/* the card's type word ("Sessão", "Espetáculo") ahead of the rest of its label, set bold so the destination reads first */
+.entry__tag { font-weight: var(--w-bold); }
 .entry-list--lines .entry { padding: var(--space-3) 0 var(--space-4); border-top: var(--line) solid var(--ink); }
 .entry-list--lines .entry__label { font-size: min(var(--display-line), 12cqw); }
 /* compact stubs (show page): secondary to the page title, so one step down to the line size and kept to one line */

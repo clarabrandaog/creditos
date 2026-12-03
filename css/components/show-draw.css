@@ -1,0 +1,39 @@
+/* ShowDraw: the raffle on the home page. The board's tiles and the refresh button share one row of tiles
+   (the board itself is display: contents here), and a link stretched over the whole area opens the show. */
+.show-draw .section-head { margin-top: var(--space-12); }
+.show-draw__board {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) calc(var(--flap-tile) * .45);
+  margin: var(--space-4) 0;
+}
+.show-draw__board > .flap-board { display: contents; }
+
+/* the stretched link: covers the board, draws the focus ring round all of it, and drifts the tiles on hover */
+.show-draw__link { position: absolute; inset: calc(var(--space-1) * -1); z-index: 1; border-radius: var(--radius-lg); }
+.show-draw__board .flap-board__word { transition: translate var(--dur-fast) var(--ease-pop); }
+@media (hover: hover) { .show-draw__board:has(.show-draw__link:hover) .flap-board__word { translate: 2px -2px; } }
+
+/* refresh: the board's last tile, outlined instead of filled so it reads as a control. Above the link. At least 44px. */
+.show-draw__refresh {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: max(var(--flap-tile), var(--touch));
+  height: max(calc(var(--flap-tile) * 1.3), var(--touch));
+  padding: 0;
+  background: none;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+@media (hover: hover) { .show-draw__refresh:hover { border-color: var(--pink); } }
+.show-draw__refresh:active { translate: 1px 1px; }
+.show-draw__icon { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.show-draw__refresh--spin .show-draw__icon { animation: refresh-turn var(--dur-base) var(--ease-out); }
+@keyframes refresh-turn { from { transform: rotate(-180deg); } to { transform: none; } }
+
+.show-draw__meta { margin: 0; font-size: var(--text-sm); font-weight: var(--w-light); font-stretch: var(--wdth-narrow); font-variant-numeric: tabular-nums; }

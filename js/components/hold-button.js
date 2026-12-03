@@ -3,7 +3,7 @@ import { HOLD_MS } from "../config.js";
 
 // Press and hold (pointer, or Space/Enter) for `ms`. The fill follows the CSS variable --p.
 // Letting go early resets it. onComplete() runs once the hold finishes.
-export function HoldButton({ label, ariaLabel, hint = "Press and hold to stamp", ms = HOLD_MS, onComplete }) {
+export function HoldButton({ label, ariaLabel, hint = "Segure para carimbar", ms = HOLD_MS, onComplete }) {
   const button = h("button", { class: "hold-button", type: "button", "aria-label": ariaLabel ?? label },
     label, h("span", { class: "hold-button__hint" }, hint));
   let frame = 0, startedAt = 0, active = false;

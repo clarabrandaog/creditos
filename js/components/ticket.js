@@ -3,7 +3,7 @@ import { fitLines, shrinkToFit } from "../lib/title.js";
 import { formatDate } from "../lib/utils.js";
 import { HoldButton } from "./hold-button.js";
 
-const STAMP_TEXT = { was: "I was there", want: "I wanted to be here" };
+const STAMP_TEXT = { was: "Eu assisti", want: "Eu queria assistir" };
 
 // The stub for one performance. onTear(kind) runs once, when a hold completes ("was" or "want").
 // A touring night may carry its own venue and city. Otherwise the production's are used.
@@ -21,12 +21,12 @@ export function Ticket({ show, production, performance, showHref, onTear }) {
   };
   const holdButton = kind => HoldButton({
     label: STAMP_TEXT[kind],
-    ariaLabel: `Press and hold to mark: ${STAMP_TEXT[kind]}`,
+    ariaLabel: `Segure para marcar: ${STAMP_TEXT[kind]}`,
     onComplete: () => tear(kind),
   });
 
   // imported nights can lack a number or a curtain time, so anything not logged is left out
-  const meta = [["Production", production.number], ["Performance", performance.number != null && `No. ${performance.number}`], ["Date", formatDate(performance.date)], ["Curtain", performance.time]]
+  const meta = [["Montagem", production.number], ["Sessão", performance.number != null && `Nº ${performance.number}`], ["Data", formatDate(performance.date)], ["Horário", performance.time]]
     .filter(([, value]) => value != null && value !== false);
   const fitted = fitLines(show.title);
   const titleLines = fitted.map(line =>
@@ -37,7 +37,7 @@ export function Ticket({ show, production, performance, showHref, onTear }) {
     : h("h1", { class: "ticket__title", "aria-label": show.title }, titleLines);
   shrinkToFit(title, titleLines, fitted);
 
-  const ticket = h("section", { class: "ticket", "aria-label": "Ticket stub" },
+  const ticket = h("section", { class: "ticket", "aria-label": "Canhoto do ingresso" },
     h("div", { class: "ticket__top" },
       h("div", { class: "ticket__venue" }, `${venue}, ${city}`),
       title,

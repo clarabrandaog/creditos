@@ -7,9 +7,9 @@ import { findProblems } from "../js/data/integrity.js";
 import { resolveCompany } from "../js/domain/company.js";
 import { buildIndex, searchIndex } from "../js/domain/search-index.js";
 import { fitLines } from "../js/lib/title.js";
-import { formatDate, safeLink } from "../js/lib/utils.js";
+import { formatDate, safeLink, safeSrc } from "../js/lib/utils.js";
 import { parseRoute, links } from "../js/router.js";
-import { showHistory, showOverview, personCredits } from "../js/domain/credits.js";
+import { showHistory, showOverview, personCredits, nightCredits, isCastRole } from "../js/domain/credits.js";
 
 const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
 const store = createStore({ shows: read("shows"), productions: read("productions"), performances: read("performances"), people: read("people") });
@@ -24,7 +24,7 @@ test("every id in the data resolves", () => assert.deepEqual(findProblems(store)
 test("a night with a change shows the swap and a note", () => {
   const light = company("wicked-p1-7852").find(r => r.role === "Light operator");
   assert.equal(light.name, "David Harris");
-  assert.equal(light.note, "On for Emily Cooper");
+  assert.equal(light.note, "No lugar de Emily Cooper");
 });
 
 test("a night without changes uses the default roster", () => {
@@ -41,7 +41,7 @@ test("two productions of one show can have different casts", () => {
 
 test("company is sorted A to Z", () => {
   const names = company("wicked-p1-7852").map(r => r.name);
-  assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, "en")));
+  assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, "pt-BR")));
 });
 
 test("search ignores accents and finds spelling variants", () => {
@@ -50,7 +50,7 @@ test("search ignores accents and finds spelling variants", () => {
 });
 
 test("a person's credits are derived from every production", () => {
-  const jessica = searchIndex(index, "vosk").find(i => i.kind === "Person");
+  const jessica = searchIndex(index, "vosk").find(i => i.kind === "Pessoa");
   assert.ok(jessica.rows.some(r => r.name === "Wicked, broadway" && r.role === "Elphaba"));
 });
 
@@ -98,7 +98,7 @@ test("profile: a cover night is added with its note", () => {
   const julia = personCredits(store, "p-julia-k-harriman");
   const p1 = julia.shows[0].productions.find(p => p.production.id === "wicked-p1");
   assert.deepEqual(p1.nights.map(n => n.performance.id), ["wicked-p1-7851"]);
-  assert.equal(p1.nights[0].note, "On for Amanda Jane Cooper");
+  assert.equal(p1.nights[0].note, "No lugar de Amanda Jane Cooper");
   assert.ok(julia.cast && !julia.crew);
 });
 
@@ -118,16 +118,52 @@ test("profile: roles on a run with no nights still count", () => {
 
 test("profile: show-level composer credit sits with production roles", () => {
   const stephen = personCredits(store, "p-stephen-schwartz");
-  assert.deepEqual(stephen.shows[0].roles, ["Composer", "Music director"]);
+  assert.deepEqual(stephen.shows[0].roles, ["Composição", "Music director"]);
+});
+
+test("profile: latest credit is the most recent night, with its role", () => {
+  const stephen = personCredits(store, "p-stephen-schwartz");
+  const allNights = stephen.shows.flatMap(s => s.productions.flatMap(p => p.nights.map(n => `${n.performance.date} ${n.performance.time ?? ""}`)));
+  assert.equal(`${stephen.latest.performance.date} ${stephen.latest.performance.time ?? ""}`, allNights.sort().pop());
+  assert.equal(stephen.latest.show.id, "wicked");
+  assert.ok(stephen.latest.role);
+});
+
+test("cast roles: characters, roster character ids and on-stage roles; crew roles are not", () => {
+  const wicked = store.show("wicked");
+  assert.ok(isCastRole(store, wicked, "Elphaba"));
+  assert.ok(isCastRole(store, wicked, "Ensemble"));
+  assert.ok(isCastRole(store, wicked, "Madame Morrible"));   // tied to a character id in the roster
+  assert.ok(!isCastRole(store, wicked, "Light operator"));
+  assert.ok(!isCastRole(store, wicked, "Stage manager"));
+});
+
+test("night credits: cast folded into Elenco, crew by function A to Z, nobody twice in a credit", () => {
+  const night = store.latestPerformance("wicked");
+  const credits = nightCredits(store, store.show("wicked"), store.production(night.production), night);
+  const labels = credits.map(c => c.label);
+  assert.ok(labels.includes("Elenco"));
+  assert.ok(!labels.includes("Elphaba") && !labels.includes("Ensemble"));
+  assert.deepEqual(labels, [...labels].sort((a, b) => a.localeCompare(b, "pt-BR")));
+  credits.forEach(c => assert.equal(new Set(c.people.map(p => p.person)).size, c.people.length));
 });
 
 test("dates read the same everywhere", () => {
-  assert.equal(formatDate("2026-03-15"), "15 Mar 2026");
-  assert.equal(formatDate("2026-03-11"), "11 Mar 2026");
+  assert.equal(formatDate("2026-03-15"), "15 mar 2026");
+  assert.equal(formatDate("2026-09-11"), "11 set 2026");
 });
 
 test("profile links: only full http(s) addresses get through", () => {
   assert.equal(safeLink("https://example.com/me").hostname, "example.com");
   assert.equal(safeLink("javascript:alert(1)"), null);
   assert.equal(safeLink("example.com"), null);
+});
+
+test("image sources: site paths and http(s) only", () => {
+  assert.equal(safeSrc("assets/people/a.jpg"), "assets/people/a.jpg");
+  assert.equal(safeSrc("https://example.com/a.jpg"), "https://example.com/a.jpg");
+  assert.equal(safeSrc("javascript:alert(1)"), null);
+  assert.equal(safeSrc("data:image/png;base64,AAAA"), null);
+  assert.equal(safeSrc("//evil.example/a.jpg"), null);
+  assert.equal(safeSrc(""), null);
 });

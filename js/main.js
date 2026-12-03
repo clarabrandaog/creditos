@@ -33,7 +33,10 @@ async function boot() {
     startRouter(route => { app.replaceChildren(pickView(store, route)); window.scrollTo(0, 0); });
   } catch (error) {
     app.replaceChildren(h("p", { class: "results__empty" },
-      `Could not load the data. If you opened index.html straight from disk, start a local server instead (see README). ${error.message}`));
+      `Não foi possível carregar os dados. Se você abriu o index.html direto do disco, inicie um servidor local (veja o README). ${error.message}`));
   }
 }
 boot();
+
+// iOS Safari only applies :active (the pressed state on the stub cards) once the page listens for touches.
+document.addEventListener("touchstart", () => {}, { passive: true });

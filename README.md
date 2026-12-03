@@ -41,7 +41,7 @@ Four files, linked only by ids. People appear only as ids. Credits are never sto
 | `shows.json` | the piece: title, language, premiere year, origin, jukebox, acts, dialogue, genre, style, synopsis, composers, default `characters` | none |
 | `productions.json` | one run: number, run type, language, venue, city, dates, `roster` of `{ role, person, character? }` | `show` |
 | `performances.json` | one night: number, date, time, preview, matinee, `changes` of `{ role, person, replaces, type }`. Optional `venue`/`city` override for touring nights | `production` |
-| `people.json` | `id`, `name`, `aliases` (spelling variants, searchable), optional `bio` (plain text, blank line between paragraphs) and `link` (one full `https://` address, shown on the profile) | none |
+| `people.json` | `id`, `name`, `aliases` (spelling variants, searchable), optional `bio` (plain text, blank line between paragraphs; long bios get a "Ler mais" toggle), `link` (one full `https://` address, shown on the profile), `photo` (headshot: a path in this site or a full `https://` address) and `media` (gallery: `[{ src, alt?, caption? }]`) | none |
 
 A night's company = the production's roster with that night's changes applied (`domain/company.js`).
 
@@ -52,7 +52,7 @@ A night's company = the production's roster with that night's changes applied (`
 | `#/` | Home | With no query, show cards open their latest night. In results, shows open the show page and people open their profile. |
 | `#/show/<id>` | Show | An aggregate of the piece (`showOverview` in `domain/credits.js`): facts and totals, the latest night of each production as a stub card, then every production with its counts, its three most recent nights, older nights and the company behind toggles. Runs that share a run type get their number ("Broadway 2"). Each night links to its stub. |
 | `#/show/<id>/<performance>` | Stub | Every name in the company links to that person's profile. |
-| `#/person/<id>` | Profile | Every show the person is credited on, grouped by production, with each night they were on. A night they were replaced drops out and a night they covered is added, with its note (`domain/credits.js`). Labeled Actor, Crew, or both: a role is cast when it names one of the show's characters. |
+| `#/person/<id>` | Profile | Set as a poster: headshot (initials when there is no `photo`) with the name across its foot, bio and link, the latest role and show as one sentence with show and night totals, the media gallery (dashed placeholders when there is no `media`), then every show the person is credited on, grouped by production, with each night they were on. A night they were replaced drops out and a night they covered is added, with its note (`domain/credits.js`). Labeled Actor, Crew, or both: a role is cast when it names one of the show's characters. |
 
 ## How to add things
 

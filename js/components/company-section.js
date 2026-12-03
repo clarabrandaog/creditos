@@ -5,12 +5,11 @@ import { RowList } from "./row-list.js";
 // show: { title, href } links to the show page.
 export function CompanySection({ rows, show, onReturn }) {
   const count = rows.length;
-  return h("section", { class: "company", "aria-label": "Company of this performance" },
-    h("h2", { class: "company__count" }, `${count} ${count === 1 ? "person" : "people"}`, h("span", { class: "company__count-label" }, "were on this night")),
-    h("p", { class: "company__rule" }, "Everyone is set at the same size and listed A to Z."),
+  return h("section", { class: "company", "aria-label": "Elenco e equipe desta sessão" },
+    h("h2", { class: "company__count" }, `${count} ${count === 1 ? "pessoa" : "pessoas"}`, h("span", { class: "company__count-label" }, count === 1 ? "estava nesta sessão" : "estavam nesta sessão")),
     RowList(rows),
     h("div", { class: "company__actions" },
-      h("button", { class: "link-btn", type: "button", onclick: onReturn }, "Return the stub"),
-      show && h("a", { class: "link-btn", href: show.href }, `Every night of ${show.title}`),
-      h("a", { class: "link-btn", href: "#/" }, "Back to search")));
+      h("button", { class: "link-btn", type: "button", onclick: onReturn }, "Devolver o canhoto"),
+      show && h("a", { class: "link-btn", href: show.href }, `Todas as sessões de ${show.title}`),
+      h("a", { class: "link-btn", href: "#/" }, "Voltar à busca")));
 }

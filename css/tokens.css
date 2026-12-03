@@ -8,6 +8,8 @@
   --pink: #FF5C9A;
   --blend: screen;              /* overprint mode on dark paper */
   --grain: .1;                  /* paper grain strength */
+  --flap: color-mix(in srgb, var(--ink) 12%, var(--paper));   /* a split-flap tile: paper with a little ink in it */
+  --flap-tile: min(8vw, 46px);  /* split-flap tile width: a 10-letter word fits a phone */
 
   /* Spacing: 8pt grid, 4 for fine tuning */
   --space-1: 4px;
@@ -60,7 +62,11 @@
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-in-out: cubic-bezier(.5, 0, .2, 1);
   --ease-pop: cubic-bezier(.2, 1.6, .4, 1);
+  --dur-fast: 200ms;            /* interaction feedback (hover, focus): never slower than this */
   --dur-base: 300ms;
   --dur-slow: 700ms;
   --dur-tear: 1100ms;
+
+  /* Layers: the only z-index values in the app */
+  --z-grain: 10;                /* paper grain, over everything */
 }
