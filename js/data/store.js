@@ -7,20 +7,21 @@
 import { DATA_DIR, DATA_FILES } from "../config.js";
 import { latest } from "../lib/utils.js";
 import { runTypeLabel } from "../lib/labels.js";
+import { t } from "../lib/i18n.js";
 
 export async function loadData(fetchFn = fetch) {
   const [shows, productions, performances, people] = await Promise.all(DATA_FILES.map(async name => {
     const res = await fetchFn(`${DATA_DIR}/${name}.json`);
-    if (!res.ok) throw new Error(`Não foi possível carregar ${name}.json (${res.status})`);
+    if (!res.ok) throw new Error(t("fileFailed", name, res.status));
     return res.json();
   }));
   return { shows, productions, performances, people };
 }
 
 // How a production run is named everywhere: "broadway" for a Broadway run, otherwise its city
-// ("Chicago" for a tour). Falls back to the run type, then its number ("montagem 2"), when those are missing.
+// ("Chicago" for a tour). Falls back to the run type, then its number ("montagem 2" / "production 2"), when those are missing.
 export const productionName = pr =>
-  pr.runType === "broadway" ? pr.runType : pr.city || runTypeLabel(pr.runType) || `montagem ${pr.number}`;
+  pr.runType === "broadway" ? pr.runType : pr.city || runTypeLabel(pr.runType) || t("productionN", pr.number);
 
 // Wraps the four arrays with lookups. Everything else in the app asks the store, never the raw arrays.
 export function createStore({ shows, productions, performances, people }) {

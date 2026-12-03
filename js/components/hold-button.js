@@ -1,9 +1,10 @@
 import { h } from "../lib/dom.js";
 import { HOLD_MS } from "../config.js";
+import { t } from "../lib/i18n.js";
 
 // Press and hold (pointer, or Space/Enter) for `ms`. The fill follows the CSS variable --p.
 // Letting go early resets it. onComplete() runs once the hold finishes.
-export function HoldButton({ label, ariaLabel, hint = "Segure para carimbar", ms = HOLD_MS, onComplete }) {
+export function HoldButton({ label, ariaLabel, hint = t("holdHint"), ms = HOLD_MS, onComplete }) {
   const button = h("button", { class: "hold-button", type: "button", "aria-label": ariaLabel ?? label },
     label, h("span", { class: "hold-button__hint" }, hint));
   let frame = 0, startedAt = 0, active = false;

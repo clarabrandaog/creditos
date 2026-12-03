@@ -1,8 +1,9 @@
 import { h } from "../lib/dom.js";
+import { t } from "../lib/i18n.js";
 
 // onInput(value) runs on every keystroke and when a hint is clicked.
 export function SearchField({ value = "", hints = [], onInput }) {
-  const input = h("input", { class: "search-field__input", id: "q", type: "search", placeholder: "digite aqui", autocomplete: "off", spellcheck: "false" });
+  const input = h("input", { class: "search-field__input", id: "q", type: "search", placeholder: t("searchPlaceholder"), autocomplete: "off", spellcheck: "false" });
   input.value = value;
   input.addEventListener("input", () => onInput(input.value));
 
@@ -10,7 +11,7 @@ export function SearchField({ value = "", hints = [], onInput }) {
     h("button", { class: "link-btn", type: "button", onclick: () => { input.value = text; onInput(text); input.focus(); } }, text));
 
   return h("form", { class: "search-field", role: "search", onsubmit: e => e.preventDefault() },
-    h("label", { class: "search-field__label", for: "q" }, "Busque um espetáculo, um teatro, uma pessoa ou uma função."),
+    h("label", { class: "search-field__label", for: "q" }, t("searchLabel")),
     input,
-    h("p", { class: "search-hints" }, h("span", {}, "Tente"), ...hintButtons));
+    h("p", { class: "search-hints" }, h("span", {}, t("searchTry")), ...hintButtons));
 }

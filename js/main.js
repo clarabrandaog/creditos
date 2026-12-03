@@ -6,8 +6,11 @@ import { HomeView } from "./views/home.js";
 import { StubView } from "./views/stub.js";
 import { ShowView } from "./views/show.js";
 import { PersonView } from "./views/person.js";
+import { t } from "./lib/i18n.js";
+import { AppBar } from "./components/app-bar.js";
 
 const app = document.getElementById("app");
+AppBar(document.querySelector(".app-bar"));   // language, page title and the PT / EN switch
 
 // #/show/<id> opens the show page, #/show/<id>/<night> its stub, #/person/<id> a profile.
 // Anything that does not resolve falls back to home.
@@ -33,7 +36,7 @@ async function boot() {
     startRouter(route => { app.replaceChildren(pickView(store, route)); window.scrollTo(0, 0); });
   } catch (error) {
     app.replaceChildren(h("p", { class: "results__empty" },
-      `Não foi possível carregar os dados. Se você abriu o index.html direto do disco, inicie um servidor local (veja o README). ${error.message}`));
+      t("loadFailed", error.message)));
   }
 }
 boot();

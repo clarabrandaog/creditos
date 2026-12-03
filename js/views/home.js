@@ -10,6 +10,7 @@ import { nightCredits } from "../domain/credits.js";
 import { links } from "../router.js";
 import { formatDate } from "../lib/utils.js";
 import { runTypeLabel, styleLabel } from "../lib/labels.js";
+import { t } from "../lib/i18n.js";
 
 const HINTS = ["Wicked", "stage manager", "Gershwin Theatre"];
 let lastQuery = "";   // survives a trip to a stub page and back
@@ -20,11 +21,11 @@ let lastQuery = "";   // survives a trip to a stub page and back
 function latestPerformances(store) {
   return store.shows.map(show => {
     const night = store.latestPerformance(show.id);
-    if (!night) return { type: "show", tag: "Espetáculo", kind: "nenhuma sessão registrada ainda", label: show.title, sub: "", href: links.show(show.id), date: "" };
+    if (!night) return { type: "show", tag: t("kindShow"), kind: t("noNightsYet"), label: show.title, sub: "", href: links.show(show.id), date: "" };
     const production = store.production(night.production);
     const venue = night.venue ?? production.venue;
     const city = night.city ?? production.city;
-    return { type: "performance", tag: "Sessão", kind: [formatDate(night.date), night.time].filter(Boolean).join(" · "), label: show.title, sub: `${venue}, ${city} · ${runTypeLabel(production.runType)}`,
+    return { type: "performance", tag: t("kindPerformance"), kind: [formatDate(night.date), night.time].filter(Boolean).join(" · "), label: show.title, sub: `${venue}, ${city} · ${runTypeLabel(production.runType)}`,
              href: links.night(show.id, night.id), date: `${night.date} ${night.time ?? ""}` };
   }).sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -36,7 +37,7 @@ function drawableShows(store) {
     return {
       title: show.title,
       href: links.show(show.id),
-      meta: [show.premiereYear, styleLabel(show.style), runs && `${runs} ${runs === 1 ? "montagem" : "montagens"}`].filter(Boolean).join(" · "),
+      meta: [show.premiereYear, styleLabel(show.style), runs && t("runs", runs)].filter(Boolean).join(" · "),
     };
   });
 }
@@ -76,13 +77,13 @@ export function HomeView(store) {
     if (roll) roll.hidden = searching;
     // with no query it is a section head like the raffle's and the credits'; while searching, a plain count
     status.className = `results__status${searching ? "" : " section-head"}`;
-    status.textContent = !searching ? "Últimas sessões" : found.length ? `${found.length} ${found.length > 1 ? "resultados" : "resultado"}` : "";
+    status.textContent = !searching ? t("latestPerformances") : found.length ? t("matches", found.length) : "";
     list.replaceChildren(...(found.length
       ? found.map(Entry)
       : [h("li", { class: "results__empty" },
-          `Nada encontrado para "${query.trim()}". Acentos e maiúsculas são ignorados. Tente um primeiro nome, uma função ou parte de um título.`,
+          t("noMatch", query.trim()),
           h("br"),
-          h("button", { class: "link-btn results__clear", type: "button", onclick: clear }, "Limpar a busca"))]));
+          h("button", { class: "link-btn results__clear", type: "button", onclick: clear }, t("clearSearch")))]));
   };
   // Empties the field and goes back to the latest performances, keeping focus in the field.
   const clear = () => {

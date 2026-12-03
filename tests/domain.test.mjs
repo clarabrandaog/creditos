@@ -10,6 +10,9 @@ import { fitLines } from "../js/lib/title.js";
 import { formatDate, safeLink, safeSrc } from "../js/lib/utils.js";
 import { parseRoute, links } from "../js/router.js";
 import { showHistory, showOverview, personCredits, nightCredits, isCastRole } from "../js/domain/credits.js";
+import { t, setLang } from "../js/lib/i18n.js";
+import { STRINGS } from "../js/lib/strings.js";
+import { runTypeLabel } from "../js/lib/labels.js";
 
 const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
 const store = createStore({ shows: read("shows"), productions: read("productions"), performances: read("performances"), people: read("people") });
@@ -166,4 +169,33 @@ test("image sources: site paths and http(s) only", () => {
   assert.equal(safeSrc("data:image/png;base64,AAAA"), null);
   assert.equal(safeSrc("//evil.example/a.jpg"), null);
   assert.equal(safeSrc(""), null);
+});
+
+// Runs fn with the interface in English, then puts Portuguese back for the other tests.
+const inEnglish = fn => { setLang("en"); try { fn(); } finally { setLang("pt"); } };
+
+test("every string has both a Portuguese and an English version", () => {
+  const missing = Object.entries(STRINGS).filter(([, entry]) => entry.pt === undefined || entry.en === undefined).map(([key]) => key);
+  assert.deepEqual(missing, []);
+});
+
+test("strings: counts, values and a missing key", () => {
+  assert.equal(t("nights", 1), "1 sessão");
+  assert.equal(t("nights", 3), "3 sessões");
+  assert.equal(t("no such key"), "no such key");
+  inEnglish(() => {
+    assert.equal(t("nights", 3), "3 nights");
+    assert.equal(t("composers", 2), "Composers");
+  });
+});
+
+test("in English: dates, notes, run types and the cast credit", () => {
+  inEnglish(() => {
+    assert.equal(formatDate("2026-09-11"), "11 Sep 2026");
+    assert.equal(company("wicked-p1-7852").find(r => r.role === "Light operator").note, "On for Emily Cooper");
+    assert.equal(runTypeLabel("touring"), "tour");
+    const night = store.latestPerformance("wicked");
+    const labels = nightCredits(store, store.show("wicked"), store.production(night.production), night).map(c => c.label);
+    assert.ok(labels.includes("Cast") && !labels.includes("Elenco"));
+  });
 });

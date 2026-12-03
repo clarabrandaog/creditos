@@ -1,4 +1,5 @@
 import { h } from "../lib/dom.js";
+import { t } from "../lib/i18n.js";
 
 // "Depois que as luzes apagam": end credits for real nights, rolling up slowly inside a window.
 // reels: [{ title, sub, href, credits: [{ label, people: [{ name, href }] }] }], one per night. It starts on a random reel
@@ -16,23 +17,23 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
 export function CreditsRoll({ reels }) {
   if (!reels.length) return null;
   const track = h("div", { class: "credits__track" });
-  const viewport = h("div", { class: "credits__viewport", tabindex: "0", "aria-label": "Créditos da sessão" }, track);
-  const pauseBtn = h("button", { class: "link-btn", type: "button", "aria-pressed": "false" }, "Pausar");
-  const nextBtn = h("button", { class: "link-btn", type: "button" }, "Próxima sessão");
+  const viewport = h("div", { class: "credits__viewport", tabindex: "0", "aria-label": t("rollWindow") }, track);
+  const pauseBtn = h("button", { class: "link-btn", type: "button", "aria-pressed": "false" }, t("pause"));
+  const nextBtn = h("button", { class: "link-btn", type: "button" }, t("nextNight"));
   const now = h("p", { class: "sr-only", "aria-live": "polite" });   // says which night, when the visitor skips
   let index = 0, y = 0, last = 0, frame = 0, resumeAt = 0;
   let paused = false, hovering = false, focused = false, visible = false;
 
   const reel = ({ title, sub, href, credits }) => h("div", { class: "credits__reel" },
     h("header", { class: "credits__card" },
-      h("p", { class: "credits__kicker" }, "Sessão"),
+      h("p", { class: "credits__kicker" }, t("kindPerformance")),
       h("h3", { class: "credits__title" }, h("a", { href }, title)),
       h("p", { class: "credits__sub" }, sub)),
     credits.map(({ label, people }) => h("div", { class: "credits__group" },
       h("p", { class: "credits__label" }, label),
       h("ul", { class: "credits__names" }, people.map(({ name, href: personHref }) =>
         h("li", {}, h("a", { href: personHref }, name)))))),
-    h("p", { class: "credits__end" }, "fim"));
+    h("p", { class: "credits__end" }, t("rollEnd")));
 
   // Puts reel i in the window. The first one starts with its title card in view; the ones after it come up from just
   // below the bottom edge, like credits do (an empty window's height above them). Every reel ends with that same gap,
@@ -68,12 +69,12 @@ export function CreditsRoll({ reels }) {
   pauseBtn.addEventListener("click", () => {
     paused = !paused;
     pauseBtn.setAttribute("aria-pressed", String(paused));
-    pauseBtn.textContent = paused ? "Continuar" : "Pausar";
+    pauseBtn.textContent = paused ? t("resume") : t("pause");
     sync();
   });
   nextBtn.addEventListener("click", () => {
     load(index + 1);
-    now.textContent = `Créditos de ${reels[index].title}, ${reels[index].sub}`;
+    now.textContent = t("rollNow", reels[index].title, reels[index].sub);
     sync();
   });
   viewport.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { hovering = true; } });
@@ -86,8 +87,8 @@ export function CreditsRoll({ reels }) {
   document.addEventListener("visibilitychange", onVisibility);
   new IntersectionObserver(entries => { visible = entries.some(e => e.isIntersecting); sync(); }).observe(viewport);
 
-  const section = h("section", { class: "credits", "aria-label": "Créditos finais" },
-    h("h2", { class: "section-head" }, "Depois que as luzes apagam"),
+  const section = h("section", { class: "credits", "aria-label": t("rollLabel") },
+    h("h2", { class: "section-head" }, t("rollHeading")),
     viewport,
     h("div", { class: "credits__controls" }, pauseBtn, nextBtn),
     now);

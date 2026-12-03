@@ -1,5 +1,6 @@
 import { h } from "../lib/dom.js";
 import { FlapBoard } from "./flap-board.js";
+import { t } from "../lib/i18n.js";
 
 // "Não sabe o que ver?": a raffle for the shows in the database, drawn on a split-flap board.
 // The board flips onto a random show the first time it scrolls into view. The whole board links to that show's page,
@@ -11,7 +12,7 @@ export function ShowDraw({ shows }) {
   // One link stretched over the whole board (see .show-draw__link), so the board stays a plain flow of tiles
   // and the refresh button can sit in that flow without being inside the link.
   const link = h("a", { class: "show-draw__link", href: "#/" });
-  const refresh = h("button", { class: "show-draw__refresh", type: "button", "aria-label": "Sortear outro espetáculo" }, refreshIcon());
+  const refresh = h("button", { class: "show-draw__refresh", type: "button", "aria-label": t("drawAgain") }, refreshIcon());
   const meta = h("p", { class: "show-draw__meta" });
   const announce = h("p", { class: "sr-only", "aria-live": "polite" });
   let current = null;
@@ -25,9 +26,9 @@ export function ShowDraw({ shows }) {
     current = show;
     board.show(show.title, { animate });
     link.href = show.href;
-    link.setAttribute("aria-label", `${show.title}: ver espetáculo`);
+    link.setAttribute("aria-label", t("seeShow", show.title));
     meta.textContent = show.meta;
-    if (animate) announce.textContent = `Sorteado: ${show.title}`;
+    if (animate) announce.textContent = t("drawn", show.title);
   };
 
   refresh.addEventListener("click", () => {
@@ -38,8 +39,8 @@ export function ShowDraw({ shows }) {
   });
 
   const stage = h("div", { class: "show-draw__board" }, board.el, link, refresh);
-  const section = h("section", { class: "show-draw", "aria-label": "Sorteio de espetáculos" },
-    h("h2", { class: "section-head" }, "Não sabe o que ver?"),
+  const section = h("section", { class: "show-draw", "aria-label": t("drawLabel") },
+    h("h2", { class: "section-head" }, t("drawHeading")),
     stage,
     meta,
     announce);

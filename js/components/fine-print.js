@@ -1,3 +1,4 @@
 import { h } from "../lib/dom.js";
+import { t } from "../lib/i18n.js";
 
-export const FinePrint = () => h("p", { class: "fine-print" }, "Este é um protótipo. Espetáculos e nomes ainda não são precisos.");
+export const FinePrint = () => h("p", { class: "fine-print" }, t("finePrint"));

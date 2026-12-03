@@ -1,17 +1,9 @@
-// Brazilian Portuguese labels for the fixed vocabulary stored in the data (run types, styles, origin).
-// The JSON keeps its original values. These only change what is shown. A value missing here is shown as stored.
+import { t } from "./i18n.js";
 
-const RUN_TYPES = { broadway: "Broadway", "off-broadway": "Off-Broadway", touring: "turnê" };
+// Labels for the fixed vocabulary stored in the data (run types, styles, origin), in the interface language.
+// The JSON keeps its original values. These only change what is shown. A value missing from the table is shown as stored.
+const label = key => value => (value == null ? value : t(key)[value] ?? value);
 
-const STYLES = {
-  Contemporary: "Contemporâneo", Historical: "Histórico", Comedy: "Comédia",
-  Pop: "Pop", "Hip-hop": "Hip-hop", Jazz: "Jazz", Folk: "Folk", Rock: "Rock",
-};
-
-const ORIGINS = { original: "Original", adaptation: "Adaptação" };
-
-const label = table => value => (value == null ? value : table[value] ?? value);
-
-export const runTypeLabel = label(RUN_TYPES);
-export const styleLabel = label(STYLES);
-export const originLabel = label(ORIGINS);
+export const runTypeLabel = label("runTypes");
+export const styleLabel = label("styles");
+export const originLabel = label("origins");

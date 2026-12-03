@@ -16,8 +16,7 @@ import { RowList } from "../components/row-list.js";
 import { PageActions } from "../components/page-actions.js";
 import { BackButton } from "../components/back-button.js";
 import { FinePrint } from "../components/fine-print.js";
-
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+import { t } from "../lib/i18n.js";
 
 // How a run is titled on this page: its run type, plus its number when another run of the show has the same type.
 function runTitles(runs) {
@@ -31,12 +30,12 @@ function latestCard(show, title, { production, performance }) {
   const changes = (performance.changes ?? []).length;
   return Entry({
     type: "performance",
-    tag: "Sessão",
+    tag: t("kindPerformance"),
     kind: [formatDate(performance.date), nightNumber(performance)].filter(Boolean).join(" · "),
     label: title,
     sub: [`${performance.venue ?? production.venue}, ${performance.city ?? production.city}`,
-          performance.preview && "pré-estreia", performance.matinee && "matinê",
-          changes && plural(changes, "alteração", "alterações")].filter(Boolean).join(" · "),
+          performance.preview && t("preview").toLowerCase(), performance.matinee && t("matinee").toLowerCase(),
+          changes && t("changes", changes)].filter(Boolean).join(" · "),
     href: links.night(show.id, performance.id),
   });
 }
@@ -52,7 +51,7 @@ function runBlock(store, show, title, { production, nights }) {
       href: links.night(show.id, performance.id),
       performance,
       changed: changes > 0,
-      details: [...nightTags(performance, production), changes && `${plural(changes, "alteração", "alterações")} no elenco e equipe`].filter(Boolean),
+      details: [...nightTags(performance, production), changes && t("changesToCompany", changes)].filter(Boolean),
     };
   });
 
@@ -60,12 +59,12 @@ function runBlock(store, show, title, { production, nights }) {
     production,
     title,
     level: 3,
-    meta: [plural(nights.length, "sessão", "sessões"), `elenco e equipe de ${company.length}`, production.language?.toUpperCase()].filter(Boolean),
+    meta: [t("nights", nights.length), t("runCompany", company.length), production.language?.toUpperCase()].filter(Boolean),
     children: [
-      nights.length ? NightList(rows) : h("p", { class: "production__empty" }, "Nenhuma sessão registrada para esta montagem ainda."),
+      nights.length ? NightList(rows) : h("p", { class: "production__empty" }, t("noNightsInRun")),
       company.length > 0 && Disclosure({
-        openLabel: `Elenco e equipe desta montagem (${company.length})`,
-        closeLabel: "Ocultar elenco e equipe",
+        openLabel: t("showCompany", company.length),
+        closeLabel: t("hideCompany"),
         content: RowList(company, { variant: "row-list--dashed" }),
       }),
     ],
@@ -80,29 +79,29 @@ export function ShowView(store, show) {
 
   const composers = (show.composers ?? []).map(id => h("a", { class: "link-btn", href: links.person(id) }, store.personName(id)));
   const facts = Facts([
-    ["Estreia", show.premiereYear],
-    ["Estilo", styleLabel(show.style)],
-    ["Origem", show.origin && originLabel(show.origin) + (show.jukebox ? ", jukebox" : "")],
-    ["Atos", show.acts],
-    ["Idioma", show.originalLanguage?.toUpperCase()],
-    ["Composição", composers],
-    ["Nos créditos", peopleCount ? plural(peopleCount, "pessoa", "pessoas") : null],
+    [t("premiere"), show.premiereYear],
+    [t("style"), styleLabel(show.style)],
+    [t("origin"), show.origin && originLabel(show.origin) + (show.jukebox ? `, ${t("jukebox")}` : "")],
+    [t("acts"), show.acts],
+    [t("language"), show.originalLanguage?.toUpperCase()],
+    [t("composers", composers.length), composers],
+    [t("credited"), peopleCount ? t("people", peopleCount) : null],
   ]);
 
   return h("div", { class: "view" },
     BackButton(),
-    PageHead({ kind: `Espetáculo · ${show.genre ?? ""}`.replace(/ · $/, ""), title: show.title, sub: show.synopsis }),
+    PageHead({ kind: [t("kindShow"), show.genre].filter(Boolean).join(" · "), title: show.title, sub: show.synopsis }),
     facts,
-    Tally({ count: nightCount, one: "sessão", many: "sessões", label: `em ${plural(runs.length, "montagem", "montagens")}` }),
+    Tally({ count: nightCount, one: t("night"), many: t("nightsWord"), label: t("acrossRuns", runs.length) }),
 
     latestNights.length > 0 && [
-      SectionHead({ title: latestNights.length === 1 ? "Última sessão" : "Últimas sessões" }),
+      SectionHead({ title: latestNights.length === 1 ? t("latestNight") : t("latestNights") }),
       h("ul", { class: "entry-list entry-list--stubs entry-list--compact" }, latestNights.map(night => latestCard(show, titles.get(night.production.id), night))),
     ],
 
-    SectionHead({ title: "Montagens" }),
-    runs.length ? runs.map(run => runBlock(store, show, titles.get(run.production.id), run)) : h("p", { class: "results__empty" }, "Nenhuma montagem registrada para este espetáculo ainda."),
+    SectionHead({ title: t("productions") }),
+    runs.length ? runs.map(run => runBlock(store, show, titles.get(run.production.id), run)) : h("p", { class: "results__empty" }, t("noRunsForShow")),
 
-    PageActions([{ href: "#/", label: "Voltar à busca" }]),
+    PageActions([{ href: "#/", label: t("backToSearch") }]),
     FinePrint());
 }

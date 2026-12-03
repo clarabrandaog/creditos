@@ -1,5 +1,7 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+/* scrollbar-gutter: the scrollbar's space is kept even while the page is still empty (loading, switching language),
+   so the layout never jumps sideways when the content arrives and the scrollbar appears */
+html { scroll-padding-top: env(safe-area-inset-top, 0px); overflow-y: auto; scrollbar-gutter: stable; }
 body {
   margin: 0;
   background: var(--paper);

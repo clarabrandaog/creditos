@@ -1,6 +1,7 @@
 import { h } from "../lib/dom.js";
 import { fitLines, shrinkToFit } from "../lib/title.js";
 import { safeSrc } from "../lib/utils.js";
+import { t } from "../lib/i18n.js";
 
 // Top of a profile, set like a poster: the headshot fills the frame and the name is the title panel at its foot,
 // fitted line by line like the ticket. kind ("Elenco", "Equipe"...) is a small tag in the top corner.
@@ -16,7 +17,7 @@ export function ProfileHero({ name, kind, photo }) {
   return h("header", { class: `profile-hero${src ? "" : " profile-hero--no-photo"}` },
     h("div", { class: "profile-hero__frame" },
       src
-        ? h("img", { class: "profile-hero__photo", src, alt: `Foto de ${name}`, loading: "eager", decoding: "async" })
+        ? h("img", { class: "profile-hero__photo", src, alt: t("photoOf", name), loading: "eager", decoding: "async" })
         : h("span", { class: "profile-hero__initials", "aria-hidden": "true", dataset: { t: initials(name) } }, initials(name)),
       kind && h("p", { class: "profile-hero__kind" }, kind)),
     // the panel carries the border and padding, so the heading's own width is the room shrinkToFit measures

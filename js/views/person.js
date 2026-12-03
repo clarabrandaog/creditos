@@ -12,13 +12,14 @@ import { NightList, nightTags } from "../components/night-list.js";
 import { PageActions } from "../components/page-actions.js";
 import { BackButton } from "../components/back-button.js";
 import { FinePrint } from "../components/fine-print.js";
+import { t } from "../lib/i18n.js";
 
 // Profile, set as a poster (option B): headshot and name, bio and link, the career as one sentence, the media gallery,
 // then every show a person is credited on, each run they were part of, and every night they were on.
 // person.photo and person.media are optional: without them the hero shows initials and the gallery its empty state.
 export function PersonView(store, person) {
   const credits = personCredits(store, person.id);
-  const kind = credits.cast && credits.crew ? "Elenco e equipe" : credits.cast ? "Elenco" : credits.crew ? "Equipe" : "Pessoa";
+  const kind = credits.cast && credits.crew ? t("castAndCrew") : credits.cast ? t("actor") : credits.crew ? t("crew") : t("kindPerson");
   const aliases = person.aliases ?? [];
 
   const shows = credits.shows.map(({ show, roles, productions }) => CreditShow({
@@ -36,22 +37,22 @@ export function PersonView(store, person) {
                 changed: Boolean(note),
                 details: [role, note, ...nightTags(performance, production)].filter(Boolean),
               })))
-            : h("p", { class: "production__empty" }, `${runRoles.join(" · ")}. Nenhuma sessão registrada para esta montagem ainda.`),
+            : h("p", { class: "production__empty" }, `${runRoles.join(" · ")}. ${t("noNightsInRun")}`),
         }))
-      : h("p", { class: "production__empty" }, "Crédito no próprio espetáculo, portanto em todas as suas montagens."),
+      : h("p", { class: "production__empty" }, t("showLevelCredit")),
   }));
 
   const showCount = credits.shows.length;
   return h("div", { class: "view" },
     BackButton(),
     ProfileHero({ name: person.name, kind, photo: person.photo }),
-    aliases.length > 0 && h("p", { class: "profile-hero__aliases" }, `Também aparece nos créditos como ${aliases.join(", ")}`),
+    aliases.length > 0 && h("p", { class: "profile-hero__aliases" }, t("alsoCredited", aliases.join(", "))),
     Bio({ text: person.bio, link: person.link }),
     showCount > 0 && CareerSnapshot({ latest: latestWork(credits), showCount, nightCount: credits.nightCount }),
     MediaGallery({ media: person.media, name: person.name }),
-    SectionHead({ title: "Espetáculos" }),
-    shows.length ? shows : h("p", { class: "results__empty" }, "Nenhum crédito registrado para esta pessoa ainda."),
-    PageActions([{ href: "#/", label: "Voltar à busca" }]),
+    SectionHead({ title: t("showsHeading") }),
+    shows.length ? shows : h("p", { class: "results__empty" }, t("noCredits")),
+    PageActions([{ href: "#/", label: t("backToSearch") }]),
     FinePrint());
 }
 

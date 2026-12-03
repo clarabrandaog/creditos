@@ -10,10 +10,14 @@ ES modules and `fetch` do not work from `file://`, so serve the folder:
 - **Terminal:** `npx serve .` (or `python3 -m http.server 8000`), then open the address it prints.
 - **Tests:** `npm test` (Node 20+, uses the built-in test runner).
 
+## Languages
+
+The interface is in Brazilian Portuguese by default. Add `?lang=en` to the address for English, for example `http://localhost:8000/?lang=en#/show/wicked`. The PT / EN switch in the app bar links to the current page in each language, so a link can be copied and sent. Only the address decides: nothing is stored, so a test device always opens in Portuguese. The data (titles, names, roles as logged) is never translated.
+
 ## Folder map
 
 ```
-index.html              static shell: app bar + <main id="app">
+index.html              static shell: app bar + <main id="app"> (its text is filled in by components/app-bar.js)
 data/                   the four JSON datasets (below)
 css/
   tokens.css            every color, space, size, radius, weight and easing. Start here to change the look.
@@ -26,7 +30,9 @@ js/
   data/store.js         loads the JSON and exposes lookups (the only door to the data)
   data/integrity.js     checks that every id points at something (warns in the console)
   domain/               pure logic, no DOM: company.js (roster + changes), credits.js (show history and overview, a person's credits), search-index.js
-  lib/                  dom.js (element builder h()), utils.js, title.js (fits titles to the ticket)
+  lib/                  dom.js (element builder h()), utils.js, title.js (fits titles to the ticket),
+                        i18n.js (t() and the interface language), strings.js (every interface string, pt and en),
+                        labels.js (run types, styles and origins from the data, in the interface language)
   components/           one function per component: Entry, RowList, Ticket, HoldButton, ...
   views/                home.js, stub.js, show.js and person.js assemble components into pages
 tests/                  unit tests for data, domain and routing
@@ -60,6 +66,7 @@ A night's company = the production's roster with that night's changes applied (`
 - **A component:** create `js/components/thing.js` exporting a function that returns an element built with `h()`, and `css/components/thing.css` with classes named `thing`, `thing__part`, `thing--variant`. Add the CSS to `css/main.css`. Components take plain data in and call callbacks out (see `HoldButton`, `Ticket`). Views are the only place that knows about the store.
 - **A page:** add a route in `router.js` (and a builder in `links`), a view in `js/views/`, and a case in `pickView` in `main.js`. Build hrefs with `links`, never by hand.
 - **Real search:** replace `searchIndex` in `domain/search-index.js`. Nothing else calls the raw index.
+- **Interface text:** add a key to `js/lib/strings.js` with both a `pt` and an `en` version, and show it with `t("key")`. Text with a value in it is a function (`nights: n => ...`, shown with `t("nights", 3)`). Never write interface text straight into a component: a test checks every key has both languages.
 - **New colors, spacing or type:** add a token in `tokens.css` and use the variable. Spacing follows an 8pt grid, text uses three sizes, and display type is fluid on purpose.
 
 ## Design rules this code follows
